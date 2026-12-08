@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumera Player | AI subtitles in any language, old films made sharp</title>
+<meta name="description" content="Lumera Player is a video player that writes subtitles in any language and sharpens old, low-resolution films while you watch. Join the waitlist.">
+<meta property="og:title" content="Lumera Player: AI subtitles in any language, old films made sharp">
+<meta property="og:description" content="A video player that writes subtitles in any language and sharpens old films while you watch. Join the waitlist.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexalghisi.github.io/lumera-player/">
+<link rel="canonical" href="https://alexalghisi.github.io/lumera-player/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d12'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23f5b942'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --line: #262c3a;
+    --text: #eef1f6;
+    --muted: #9aa3b5;
+    --accent: #f5b942;
+    --accent-ink: #1a1304;
+    --ok: #5fd08a;
+    --err: #ff7b72;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.01em; }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  .tag {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+  }
+
+  .hero { display: grid; gap: 40px; padding: 32px 0 56px; align-items: center; }
+  h1 { font-size: clamp(32px, 6vw, 56px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+
+  form { display: grid; gap: 10px; max-width: 480px; }
+  .row { display: grid; gap: 10px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type="email"], select {
+    width: 100%; height: 50px; padding: 0 14px;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; font: inherit;
+  }
+  input[type="email"]:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  button {
+    height: 52px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700;
+  }
+  button[disabled] { opacity: 0.6; cursor: progress; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .note { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  .status { min-height: 24px; font-size: 15px; margin: 4px 0 0; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  .player {
+    background: #000; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  .bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3a4152; }
+  .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen {
+    position: relative; aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(ellipse at 30% 35%, rgba(245, 185, 66, 0.28), transparent 55%),
+      radial-gradient(ellipse at 75% 70%, rgba(80, 120, 200, 0.25), transparent 60%),
+      linear-gradient(160deg, #1b2030, #07080c);
+  }
+  .sub {
+    position: absolute; left: 6%; right: 6%; bottom: 14%;
+    text-align: center; font-size: clamp(14px, 2.4vw, 20px); line-height: 1.35;
+    text-shadow: 0 2px 6px #000, 0 0 2px #000;
+    transition: opacity 0.35s ease;
+  }
+  .lang {
+    position: absolute; top: 12px; right: 12px; font-size: 12px;
+    background: rgba(0, 0, 0, 0.55); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  }
+  .controls { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+  .track { flex: 1; height: 4px; border-radius: 4px; background: #2b3242; position: relative; }
+  .track i { position: absolute; inset: 0 62% 0 0; background: var(--accent); border-radius: 4px; }
+  .chip { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .caption { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+
+  .features { display: grid; gap: 16px; padding: 0 0 56px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card h2 { font-size: 18px; margin: 0 0 6px; }
+  .card p { margin: 0; color: var(--muted); }
+
+  .faq { padding: 0 0 56px; max-width: 760px; }
+  .faq h2 { font-size: 24px; margin: 0 0 12px; }
+  .faq h3 { font-size: 16px; margin: 20px 0 4px; }
+  .faq p { margin: 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 13px; color: var(--muted); }
+
+  @media (min-width: 720px) {
+    .features { grid-template-columns: repeat(3, 1fr); }
+    .row { grid-template-columns: 1.4fr 1fr; }
+  }
+  @media (min-width: 960px) {
+    .hero { grid-template-columns: 1fr 1fr; padding: 56px 0 80px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sub { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#141821"/><path d="M12 9l12 7-12 7z" fill="#f5b942"/></svg>
+      Lumera Player
+      <span class="tag">In development</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Any film. <em>Any language.</em> A sharper picture.</h1>
+        <p class="lead">Lumera Player is a video player that writes subtitles for any video in the language you pick, and cleans up old, low-resolution films while you watch.</p>
+
+        <form id="waitlist" novalidate>
+          <div class="row">
+            <div>
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div>
+              <label for="platform">Where would you use it?</label>
+              <select id="platform" name="platform">
+                <option>Windows</option>
+                <option>macOS</option>
+                <option>Linux</option>
+                <option>iPhone / iPad</option>
+                <option>Android</option>
+                <option>Smart TV</option>
+              </select>
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label for="company">Company</label>
+            <input id="company" name="_honey" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <button id="submit" type="submit">Join the waitlist</button>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <p class="note">One email when the first version is ready. No newsletter, no sharing your address.</p>
+        </form>
+      </div>
+
+      <div>
+        <div class="player" aria-label="Illustration of the player with subtitles switching language">
+          <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>old-film-1926.mkv</span></div>
+          <div class="screen">
+            <div class="lang" id="lang">Subtitles: English</div>
+            <div class="sub" id="sub">Where have you been all these years?</div>
+          </div>
+          <div class="controls">
+            <span aria-hidden="true">&#9654;</span>
+            <div class="track"><i></i></div>
+            <span class="chip">ENHANCE ON</span>
+          </div>
+        </div>
+        <p class="caption">Interface illustration. A real demo video is coming soon.</p>
+      </div>
+    </section>
+
+    <section class="features" aria-label="What it does">
+      <div class="card">
+        <h2>Subtitles for any video</h2>
+        <p>No subtitle file? The player listens to the audio and writes the subtitles for you, in sync.</p>
+      </div>
+      <div class="card">
+        <h2>In the language you pick</h2>
+        <p>Watch a Japanese film with English, Spanish or Romanian subtitles. Switch language at any time.</p>
+      </div>
+      <div class="card">
+        <h2>Old films, cleaner picture</h2>
+        <p>Low-resolution and grainy videos are sharpened and upscaled, so they look better on a modern screen.</p>
+      </div>
+    </section>
+
+    <section class="faq">
+      <h2>Questions</h2>
+      <h3>Is it available now?</h3>
+      <p>Not yet. It is in development. Joining the waitlist gets you one email when the first version can be downloaded.</p>
+      <h3>Which platforms?</h3>
+      <p>Windows is planned first. Tell us where you would use it in the form, and that decides what comes next.</p>
+      <h3>What happens with my email?</h3>
+      <p>It is used only to tell you about the launch. The form is delivered through FormSubmit, a form-to-email service. Write to <a href="mailto:alexalghisi@gmail.com">alexalghisi@gmail.com</a> to be removed.</p>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Alessandro Alghisi. Lumera Player is a working title.
+  </footer>
+</div>
+
+<script>
+  // Subtitle illustration: cycles the same line through several languages.
+  (function () {
+    var lines = [
+      ['English', 'Where have you been all these years?'],
+      ['Español', '¿Dónde has estado todos estos años?'],
+      ['日本語', 'この何年もの間、どこにいたの？'],
+      ['Română', 'Unde ai fost în toți acești ani?'],
+      ['Français', 'Où étais-tu pendant toutes ces années ?']
+    ];
+    var sub = document.getElementById('sub');
+    var lang = document.getElementById('lang');
+    var i = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () {
+      i = (i + 1) % lines.length;
+      sub.style.opacity = 0;
+      setTimeout(function () {
+        lang.textContent = 'Subtitles: ' + lines[i][0];
+        sub.textContent = lines[i][1];
+        sub.style.opacity = 1;
+      }, 350);
+    }, 2600);
+  })();
+
+  // Waitlist form: posts the signup to the form-to-email endpoint.
+  (function () {
+    var ENDPOINT = 'https://formsubmit.co/ajax/alexalghisi@gmail.com';
+    var form = document.getElementById('waitlist');
+    var status = document.getElementById('status');
+    var button = document.getElementById('submit');
+
+    function show(message, kind) {
+      status.textContent = message;
+      status.className = 'status ' + kind;
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var email = form.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        show('Please enter a valid email address.', 'err');
+        form.email.focus();
+        return;
+      }
+      if (form._honey.value) return;
+
+      button.disabled = true;
+      show('Sending…', '');
+
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          platform: form.platform.value,
+          _subject: 'Lumera Player waitlist signup',
+          _template: 'table',
+          _captcha: 'false'
+        })
+      })
+        .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
+        .then(function (result) {
+          if (!result.ok || String(result.data.success) !== 'true') throw new Error('rejected');
+          form.reset();
+          show('You are on the list. We will email you when it is ready.', 'ok');
+        })
+        .catch(function () {
+          show('That did not go through. Please try again, or email alexalghisi@gmail.com.', 'err');
+        })
+        .then(function () { button.disabled = false; });
+    });
+  })();
+</script>
+</body>
+</html>
