@@ -160,12 +160,33 @@
     background: transparent; color: var(--accent); border: 1px solid var(--accent);
   }
   .chip[aria-pressed="false"] { color: var(--muted); border-color: var(--line); }
+  .screen canvas.upscaled { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+  .screen canvas.upscaled[hidden] { display: none; }
+  .controls { position: relative; }
+  .enhance-wrap { flex: none; }
+  .enhance-panel {
+    position: absolute; right: 10px; bottom: calc(100% + 10px); z-index: 5;
+    width: max-content; max-width: calc(100% - 20px);
+    display: grid; gap: 10px; padding: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+  .enhance-panel[hidden] { display: none; }
+  .enhance-panel p { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    background: transparent; color: var(--text); border: 1px solid var(--line);
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .seg button:disabled { opacity: 0.4; cursor: default; }
   .caption { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .player:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
   .player:fullscreen .screen { flex: 1; aspect-ratio: auto; }
   .player:fullscreen .sub { font-size: clamp(20px, 3.2vw, 44px); }
   @media (max-width: 440px) {
+    .badge { top: 46px; }
     .time { display: none; }
     .controls { gap: 4px; padding: 8px 6px; }
   }
@@ -243,7 +264,8 @@
           <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span id="filename">old-film-1926.mkv</span></div>
           <div class="screen" id="screen">
             <div class="backdrop" id="backdrop"></div>
-            <video id="video" class="enhanced" playsinline preload="metadata" hidden></video>
+            <video id="video" playsinline preload="metadata" hidden></video>
+            <canvas id="upscaled" class="upscaled" hidden></canvas>
             <div class="sub" id="sub" aria-live="off">Where have you been all these years?</div>
             <div class="open" id="open">
               <button type="button" id="openBig">Try it with your own film</button>
@@ -261,7 +283,25 @@
             </button>
             <input type="range" class="seek" id="seek" min="0" max="1000" value="380" step="1" aria-label="Position in the film" disabled>
             <span class="time" id="time">0:00 / 0:00</span>
-            <button type="button" class="chip" id="enhance" aria-pressed="true">ENHANCE ON</button>
+            <div class="enhance-wrap">
+              <button type="button" class="chip" id="enhance" aria-haspopup="true" aria-expanded="false" aria-controls="enhancePanel" aria-pressed="true">1080P · MED</button>
+              <div class="enhance-panel" id="enhancePanel" role="group" aria-label="Picture enhancement" hidden>
+                <p>Output quality</p>
+                <div class="seg" id="qualityButtons">
+                  <button type="button" data-quality="0">Original</button>
+                  <button type="button" data-quality="720">HD 720p</button>
+                  <button type="button" data-quality="1080">Full HD 1080p</button>
+                  <button type="button" data-quality="1440">2K 1440p</button>
+                  <button type="button" data-quality="2160">4K UHD</button>
+                </div>
+                <p>Enhance strength</p>
+                <div class="seg" id="strengthButtons">
+                  <button type="button" data-strength="1">Light</button>
+                  <button type="button" data-strength="2">Medium</button>
+                  <button type="button" data-strength="3">Strong</button>
+                </div>
+              </div>
+            </div>
             <button type="button" class="ctl" id="openSmall" aria-label="Open a film from this device">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
             </button>
@@ -271,7 +311,7 @@
           </div>
           <input type="file" id="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept="video/*,audio/*,.mkv,.mov,.m4v">
         </div>
-        <p class="caption" id="caption">Live demo. Open a film from your device: it plays in this browser and is never uploaded. Subtitles are written on your device; the first run downloads a speech model once (about 100&nbsp;MB). Enhance here is a light sharpening pass, the app does the full clean-up.</p>
+        <p class="caption" id="caption">Live demo. Open a film from your device: it plays in this browser and is never uploaded. Subtitles are written on your device; the first run downloads a speech model once (about 100&nbsp;MB). Pick any language: when this browser has no built-in translator, only the subtitle text (never the film) goes to an online translation service. Enhance re-renders the picture at the quality you pick (up to 4K) and sharpens it on your graphics chip; the app adds full AI restoration.</p>
         <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
           <filter id="lumera-sharpen" color-interpolation-filters="sRGB">
             <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.6 0 -0.6 3.4 -0.6 0 -0.6 0"/>
@@ -287,7 +327,7 @@
       </div>
       <div class="card">
         <h2>In the language you pick</h2>
-        <p>Watch a Japanese film with English, Spanish or Romanian subtitles. Switch language at any time.</p>
+        <p>More than 130 subtitle languages, from Afrikaans to Zulu. Watch a Japanese film in Romanian, Swahili or Welsh and switch at any time.</p>
       </div>
       <div class="card">
         <h2>Old films, cleaner picture</h2>
@@ -373,18 +413,10 @@
       fr: 'Où étais-tu pendant toutes ces années ?'
     };
     var SAMPLE_ORDER = ['en', 'es', 'ja', 'ro', 'fr'];
-    var LANGUAGES = [
-      ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'],
-      ['it', 'Italiano'], ['pt', 'Português'], ['ro', 'Română'], ['nl', 'Nederlands'],
-      ['pl', 'Polski'], ['ru', 'Русский'], ['uk', 'Українська'], ['tr', 'Türkçe'],
-      ['el', 'Ελληνικά'], ['hu', 'Magyar'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
-      ['bg', 'Български'], ['hr', 'Hrvatski'], ['sl', 'Slovenščina'], ['lt', 'Lietuvių'],
-      ['sv', 'Svenska'], ['da', 'Dansk'], ['no', 'Norsk'], ['fi', 'Suomi'],
-      ['ar', 'العربية'], ['he', 'עברית'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'],
-      ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['kn', 'ಕನ್ನಡ'], ['mr', 'मराठी'],
-      ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['ja', '日本語'],
-      ['ko', '한국어'], ['zh', '中文 (简体)'], ['zh-Hant', '中文 (繁體)']
-    ];
+    // Every language the subtitles can be written in. Names are shown in the
+    // language itself, with the English name for languages in other scripts.
+    var LANGUAGE_CODES = "af sq am ar hy as ay az bm eu be bn bho bs bg ca ceb ny zh zh-Hant co hr cs da dv doi nl en eo et ee fil fi fr fy gl ka de el gn gu ht ha haw he hi hmn hu is ig ilo id ga it ja jv kn kk km rw gom ko kri ku ckb ky lo la lv ln lt lg lb mk mai mg ms ml mt mi mr mni-Mtei lus mn my ne no or om ps fa pl pt pa qu ro ru sm sa gd nso sr st sn sd si sk sl so es su sw sv tg ta tt te th ti ts tr tk ak uk ur ug uz vi cy xh yi yo zu".split(' ');
+    var NAME_OVERRIDES = { 'zh': '中文 (简体) — Chinese, Simplified', 'zh-Hant': '中文 (繁體) — Chinese, Traditional', 'mni-Mtei': 'Meitei (Manipuri)', 'gom': 'Konkani', 'ckb': 'کوردی — Kurdish, Sorani', 'ku': 'Kurdî — Kurdish, Kurmanji' };
 
     var SAMPLE_RATE = 16000;
     var CHUNK_MIN = 3.5;      // seconds of film before a pause may end a chunk
@@ -439,15 +471,28 @@
       autoStart: false
     };
 
-    function languageName(code) {
-      for (var i = 0; i < LANGUAGES.length; i++) {
-        if (LANGUAGES[i][0] === code) return LANGUAGES[i][1];
-      }
+    function displayName(code, locale) {
       try {
-        return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || code;
+        var name = new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' }).of(code);
+        return name && name !== code ? name : null;
       } catch (error) {
-        return code;
+        return null;
       }
+    }
+
+    function languageName(code) {
+      return displayName(code, 'en') || code;
+    }
+
+    // Label for the menu: the language's own name, plus the English name when
+    // the two differ, e.g. "Deutsch — German".
+    function menuLabel(code) {
+      if (NAME_OVERRIDES[code]) return NAME_OVERRIDES[code];
+      var english = languageName(code);
+      var own = displayName(code, code);
+      if (!own) return english;
+      own = own.charAt(0).toLocaleUpperCase(code) + own.slice(1);
+      return own.toLowerCase() === english.toLowerCase() ? english : own + ' — ' + english;
     }
 
     function addOption(code, label) {
@@ -464,18 +509,20 @@
     function buildLanguageList() {
       addOption('en', 'English');
       addOption('orig', 'Original language');
-      SAMPLE_ORDER.slice(1).forEach(function (code) { addOption(code, languageName(code)); });
-      select.value = 'en';
-      if (!hasTranslator) return;
-      // Add every language this browser can translate into on the device.
-      LANGUAGES.forEach(function (entry) {
-        if (hasOption(entry[0])) return;
-        self.Translator.availability({ sourceLanguage: 'en', targetLanguage: entry[0] })
-          .then(function (state) {
-            if (state !== 'unavailable' && !hasOption(entry[0])) addOption(entry[0], entry[1]);
-          })
-          .catch(function () {});
+      var rest = LANGUAGE_CODES
+        .filter(function (code) { return code !== 'en'; })
+        .map(function (code) { return [code, menuLabel(code)]; })
+        .sort(function (a, b) { return languageName(a[0]).localeCompare(languageName(b[0]), 'en'); });
+      var group = document.createElement('optgroup');
+      group.label = 'All languages';
+      rest.forEach(function (entry) {
+        var option = document.createElement('option');
+        option.value = entry[0];
+        option.textContent = entry[1];
+        group.appendChild(option);
       });
+      select.appendChild(group);
+      select.value = 'en';
     }
 
     function showNotice(text, isError, seconds) {
@@ -511,22 +558,82 @@
       badge.hidden = !text;
     }
 
-    // Returns a promise for an on-device translator, or null when this
-    // browser cannot translate between the two languages.
+    // Codes as the online translation services spell them.
+    function webCode(code) {
+      if (code === 'zh') return 'zh-CN';
+      if (code === 'zh-Hant') return 'zh-TW';
+      if (code === 'jw') return 'jv';
+      return code;
+    }
+
+    function withTimeout(promise, ms) {
+      return Promise.race([promise, new Promise(function (resolve, reject) {
+        setTimeout(function () { reject(new Error('timeout')); }, ms);
+      })]);
+    }
+
+    // Online fallback for browsers without an on-device translator (Safari,
+    // Firefox, phones). Only the subtitle text is sent, never the film.
+    function webTranslate(text, source, target) {
+      var from = webCode(source);
+      var to = webCode(target);
+      var google = 'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' +
+        '&sl=' + encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&q=' + encodeURIComponent(text);
+      return withTimeout(fetch(google), 8000)
+        .then(function (response) {
+          if (!response.ok) throw new Error('http ' + response.status);
+          return response.json();
+        })
+        .then(function (data) {
+          var out = (data[0] || []).map(function (part) { return part[0] || ''; }).join('').trim();
+          if (!out) throw new Error('empty');
+          return out;
+        })
+        .catch(function () {
+          var memory = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) +
+            '&langpair=' + encodeURIComponent(from.split('-')[0] + '|' + to) + '&de=alexalghisi%40gmail.com';
+          return withTimeout(fetch(memory), 8000)
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+              if (Number(data.responseStatus) !== 200 || !data.responseData) throw new Error('rejected');
+              return String(data.responseData.translatedText || '').trim();
+            });
+        });
+    }
+
+    function webTranslatorFor(source, target) {
+      return { translate: function (text) { return webTranslate(text, source, target); } };
+    }
+
+    // Returns a promise for a translator: the browser's on-device one when it
+    // has the pair, otherwise the online one. Null only if both fail.
     function translatorFor(source, target) {
       var key = source + '>' + target;
       if (translators[key]) return translators[key];
-      if (!hasTranslator) return Promise.resolve(null);
-      translators[key] = self.Translator.availability({ sourceLanguage: source, targetLanguage: target })
+      var fallback = function () {
+        var online = webTranslatorFor(source, target);
+        return online.translate(SAMPLE.en).then(function () { return online; }, function () { return null; });
+      };
+      if (!hasTranslator) {
+        translators[key] = fallback().then(function (translator) {
+          if (!translator) delete translators[key];
+          return translator;
+        });
+        return translators[key];
+      }
+      // The built-in translator can stay silent instead of answering, so it
+      // gets a few seconds before the online one takes over.
+      translators[key] = withTimeout(self.Translator.availability({ sourceLanguage: source, targetLanguage: target }), 4000)
         .then(function (state) {
           if (state === 'unavailable') return null;
           if (state !== 'available') {
             packNotice = true;
             refreshBadge();
           }
-          return self.Translator.create({ sourceLanguage: source, targetLanguage: target });
+          return withTimeout(self.Translator.create({ sourceLanguage: source, targetLanguage: target }), 60000);
         })
         .catch(function () { return null; })
+        .then(function (translator) { return translator || fallback(); })
         .then(function (translator) {
           packNotice = false;
           refreshBadge();
@@ -539,7 +646,7 @@
     function translate(text, source, target) {
       return translatorFor(source, target).then(function (translator) {
         return translator ? translator.translate(text) : null;
-      });
+      }).catch(function () { return null; });
     }
 
     // ---- Sample line, shown until a film is opened -------------------------
@@ -556,7 +663,7 @@
           SAMPLE[code] = text;
           sub.textContent = text;
         } else {
-          showNotice('This browser cannot write ' + languageName(code) + ' yet.', true, 5);
+          showNotice('Could not reach the translator for ' + languageName(code) + '. Check the connection and pick it again.', true, 6);
         }
       });
     }
@@ -818,7 +925,7 @@
       var reusable = cues.every(function (cue) {
         if (target === 'orig') return cue.original;
         if (target === engine.spoken) return cue.language === target;
-        return cue.language === target || (hasTranslator && cue.language === 'en');
+        return cue.language === target || cue.language === 'en';
       });
       if (!reusable) {
         listenFrom(video.currentTime);
@@ -843,7 +950,7 @@
         if (translator) {
           changeFilmLanguage(target);
         } else {
-          showNotice('This browser can write the original language or English. Chrome on a computer adds more.', true, 7);
+          showNotice('Could not reach the translator for ' + languageName(target) + '. Showing English; check the connection and pick it again.', true, 7);
           select.value = 'en';
           changeFilmLanguage('en');
         }
@@ -958,6 +1065,7 @@
       player.classList.remove('film');
       scout.pause();
       video.hidden = true;
+      canvas.hidden = true;
       backdrop.hidden = false;
       openBox.hidden = false;
       seek.disabled = true;
@@ -981,13 +1089,188 @@
       refreshProgress();
     });
 
-    enhance.addEventListener('click', function () {
-      var on = enhance.getAttribute('aria-pressed') !== 'true';
+    // ---- Enhance: re-render the picture at the chosen quality ----------------
+
+    var QUALITY_LABEL = { 0: 'ORIGINAL', 720: '720P', 1080: '1080P', 1440: '2K', 2160: '4K' };
+    var STRENGTH_LABEL = { 1: 'LIGHT', 2: 'MED', 3: 'STRONG' };
+    var STRENGTH_AMOUNT = { 1: 0.55, 2: 1.1, 3: 1.8 };
+    var enhancePanel = byId('enhancePanel');
+    var canvas = byId('upscaled');
+    var settings = { quality: 1080, strength: 2 };
+    var gpu = null;
+    var lastFrame = -1;
+    var lastSize = '';
+
+    var VERTEX = 'attribute vec2 p; varying vec2 uv;' +
+      'void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
+    // Contrast-adaptive sharpening in the source's own pixel grid: the edge
+    // boost is clamped to the local min/max, so edges get crisper without halos.
+    var FRAGMENT = 'precision mediump float; uniform sampler2D t; uniform vec2 px; uniform float amount;' +
+      'varying vec2 uv;' +
+      'vec3 at(vec2 o){ return texture2D(t, uv + o * px).rgb; }' +
+      'void main(){' +
+      ' vec3 c = at(vec2(0.0)); vec3 n = at(vec2(0.0,-1.0)); vec3 s = at(vec2(0.0,1.0));' +
+      ' vec3 e = at(vec2(1.0,0.0)); vec3 w = at(vec2(-1.0,0.0));' +
+      ' vec3 ne = at(vec2(1.0,-1.0)); vec3 nw = at(vec2(-1.0,-1.0)); vec3 se = at(vec2(1.0,1.0)); vec3 sw = at(vec2(-1.0,1.0));' +
+      ' vec3 blur = c * 0.25 + (n + s + e + w) * 0.125 + (ne + nw + se + sw) * 0.0625;' +
+      ' vec3 lo = min(c, min(min(n, s), min(e, w))); vec3 hi = max(c, max(max(n, s), max(e, w)));' +
+      ' vec3 o = clamp(c + (c - blur) * amount * 1.6, lo - 0.015, hi + 0.015);' +
+      ' float l = dot(o, vec3(0.299, 0.587, 0.114));' +
+      ' o = mix(vec3(l), o, 1.0 + 0.06 * amount);' +
+      ' o = (o - 0.5) * (1.0 + 0.035 * amount) + 0.5;' +
+      ' gl_FragColor = vec4(clamp(o, 0.0, 1.0), 1.0);' +
+      '}';
+
+    function setUpGpu() {
+      if (gpu !== null) return gpu;
+      gpu = false;
+      try {
+        var gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+        if (!gl) return gpu;
+        function shader(type, source) {
+          var sh = gl.createShader(type);
+          gl.shaderSource(sh, source);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+          return sh;
+        }
+        var program = gl.createProgram();
+        gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX));
+        gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+        gl.useProgram(program);
+        var buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var at = gl.getAttribLocation(program, 'p');
+        gl.enableVertexAttribArray(at);
+        gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+        var texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        var dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+        gpu = {
+          gl: gl,
+          px: gl.getUniformLocation(program, 'px'),
+          amount: gl.getUniformLocation(program, 'amount'),
+          maxWidth: Math.min(dims[0], gl.getParameter(gl.MAX_TEXTURE_SIZE)),
+          maxHeight: Math.min(dims[1], gl.getParameter(gl.MAX_TEXTURE_SIZE))
+        };
+      } catch (error) {
+        gpu = false;
+      }
+      return gpu;
+    }
+
+    // Output size for the chosen quality, keeping the film's shape.
+    function outputSize() {
+      var vw = video.videoWidth;
+      var vh = video.videoHeight;
+      if (!vw || !vh) return null;
+      var height = settings.quality;
+      var width = Math.round((height * vw / vh) / 2) * 2;
+      var limit = Math.min(1, gpu.maxWidth / width, gpu.maxHeight / height);
+      return { width: Math.floor(width * limit), height: Math.floor(height * limit) };
+    }
+
+    function enhancing() {
+      return film && settings.quality > 0 && video.videoWidth > 0 && setUpGpu();
+    }
+
+    function renderFrame() {
+      if (!enhancing()) {
+        if (!canvas.hidden) canvas.hidden = true;
+        video.classList.toggle('enhanced', film && settings.quality > 0 && !gpu);
+        return;
+      }
+      video.classList.remove('enhanced');
+      var size = outputSize();
+      var key = size.width + 'x' + size.height + ':' + settings.strength;
+      if (video.readyState < 2) return;
+      if (key === lastSize && video.currentTime === lastFrame && video.paused) return;
+      var gl = gpu.gl;
+      if (canvas.width !== size.width || canvas.height !== size.height) {
+        canvas.width = size.width;
+        canvas.height = size.height;
+      }
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+      } catch (error) {
+        return;
+      }
+      gl.viewport(0, 0, size.width, size.height);
+      gl.uniform2f(gpu.px, 1 / video.videoWidth, 1 / video.videoHeight);
+      gl.uniform1f(gpu.amount, STRENGTH_AMOUNT[settings.strength]);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      lastFrame = video.currentTime;
+      lastSize = key;
+      if (canvas.hidden) canvas.hidden = false;
+    }
+
+    function renderLoop() {
+      renderFrame();
+      requestAnimationFrame(renderLoop);
+    }
+
+    function refreshEnhance(announce) {
+      var on = settings.quality > 0;
+      enhance.textContent = on ? QUALITY_LABEL[settings.quality] + ' · ' + STRENGTH_LABEL[settings.strength] : 'ENHANCE OFF';
       enhance.setAttribute('aria-pressed', on ? 'true' : 'false');
-      enhance.textContent = on ? 'ENHANCE ON' : 'ENHANCE OFF';
-      video.classList.toggle('enhanced', on);
+      enhance.setAttribute('aria-label', on
+        ? 'Enhance: ' + QUALITY_LABEL[settings.quality] + ', ' + STRENGTH_LABEL[settings.strength].toLowerCase() + '. Change'
+        : 'Enhance off. Change');
       backdrop.classList.toggle('soft', !on);
+      backdrop.style.filter = on ? 'contrast(' + (1 + 0.04 * settings.strength) + ') saturate(' + (1 + 0.08 * settings.strength) + ')' : '';
+      Array.prototype.forEach.call(enhancePanel.querySelectorAll('[data-quality]'), function (button) {
+        button.setAttribute('aria-pressed', Number(button.dataset.quality) === settings.quality ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(enhancePanel.querySelectorAll('[data-strength]'), function (button) {
+        button.setAttribute('aria-pressed', Number(button.dataset.strength) === settings.strength ? 'true' : 'false');
+        button.disabled = !on;
+      });
+      lastSize = '';
+      if (!announce) return;
+      if (!on) {
+        showNotice('Original picture, no enhancement.', false, 3);
+      } else if (film && video.videoWidth && setUpGpu()) {
+        var size = outputSize();
+        showNotice('Enhanced to ' + size.width + '×' + size.height + ' from ' + video.videoWidth + '×' + video.videoHeight + '.', false, 4);
+      } else if (film && video.videoWidth) {
+        showNotice('This browser has no graphics acceleration; using light sharpening.', true, 5);
+      }
+    }
+
+    function togglePanel(open) {
+      enhancePanel.hidden = !open;
+      enhance.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    enhance.addEventListener('click', function (event) {
+      event.stopPropagation();
+      togglePanel(enhancePanel.hidden);
     });
+    enhancePanel.addEventListener('click', function (event) {
+      event.stopPropagation();
+      var button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.dataset.quality !== undefined) settings.quality = Number(button.dataset.quality);
+      if (button.dataset.strength !== undefined) settings.strength = Number(button.dataset.strength);
+      refreshEnhance(true);
+    });
+    document.addEventListener('click', function () { togglePanel(false); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !enhancePanel.hidden) {
+        togglePanel(false);
+        enhance.focus();
+      }
+    });
+    canvas.addEventListener('click', togglePlay);
+    video.addEventListener('loadedmetadata', function () { refreshEnhance(settings.quality > 0); });
+    refreshEnhance(false);
 
     select.addEventListener('change', onLanguageChange);
 
@@ -1015,6 +1298,7 @@
     startCycle();
     setInterval(steer, 250);
     requestAnimationFrame(drawSubtitle);
+    requestAnimationFrame(renderLoop);
   })();
 </script>
 </body>
