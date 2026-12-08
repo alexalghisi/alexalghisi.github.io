@@ -73,31 +73,102 @@
     background: #000; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
   }
+  .player.drag { outline: 2px dashed var(--accent); outline-offset: 4px; }
   .bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3a4152; }
-  .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .screen {
-    position: relative; aspect-ratio: 16 / 9;
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3a4152; flex: none; }
+  .bar span { margin-left: 8px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .screen { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .backdrop {
+    position: absolute; inset: 0;
     background:
       radial-gradient(ellipse at 30% 35%, rgba(245, 185, 66, 0.28), transparent 55%),
       radial-gradient(ellipse at 75% 70%, rgba(80, 120, 200, 0.25), transparent 60%),
       linear-gradient(160deg, #1b2030, #07080c);
+    transition: filter 0.3s ease;
   }
+  .backdrop.soft { filter: blur(5px) saturate(0.55) brightness(0.85); }
+  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+  .screen video.enhanced { filter: url(#lumera-sharpen) contrast(1.06) saturate(1.1); }
+  .screen video[hidden], .backdrop[hidden], .open[hidden], .badge[hidden] { display: none; }
   .sub {
-    position: absolute; left: 6%; right: 6%; bottom: 14%;
+    position: absolute; left: 6%; right: 6%; bottom: 10%;
     text-align: center; font-size: clamp(14px, 2.4vw, 20px); line-height: 1.35;
-    text-shadow: 0 2px 6px #000, 0 0 2px #000;
-    transition: opacity 0.35s ease;
+    text-shadow: 0 2px 6px #000, 0 0 2px #000, 0 0 12px rgba(0, 0, 0, 0.8);
+    transition: opacity 0.35s ease; pointer-events: none; white-space: pre-line;
   }
-  .lang {
-    position: absolute; top: 12px; right: 12px; font-size: 12px;
-    background: rgba(0, 0, 0, 0.55); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+  .player.film .sub { transition: none; }
+  .langbox {
+    position: absolute; top: 10px; right: 10px; display: flex; align-items: center;
+    max-width: calc(100% - 20px);
+    font-size: 12px; color: var(--text);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid var(--line); border-radius: 999px;
+    margin: 0; padding: 0 4px 0 10px;
   }
-  .controls { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--panel); border-top: 1px solid var(--line); }
-  .track { flex: 1; height: 4px; border-radius: 4px; background: #2b3242; position: relative; }
-  .track i { position: absolute; inset: 0 62% 0 0; background: var(--accent); border-radius: 4px; }
-  .chip { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .langbox:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .langbox span { white-space: nowrap; }
+  .langbox select {
+    width: auto; max-width: 150px; height: 28px; padding: 0 2px 0 4px;
+    background: transparent; color: var(--accent); border: 0; border-radius: 999px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .langbox select:focus { outline: none; }
+  .langbox option { background: var(--panel); color: var(--text); }
+  .badge {
+    position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px);
+    font-size: 12px; line-height: 1.3; color: var(--text);
+    background: rgba(0, 0, 0, 0.6); border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px;
+  }
+  .badge.err { color: var(--err); }
+  .open {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    display: grid; justify-items: center; gap: 8px; width: max-content; max-width: 90%; text-align: center;
+  }
+  .open button { height: 44px; padding: 0 18px; font-size: 15px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); }
+  .open small { font-size: 12px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--line); }
+  .ctl {
+    flex: none; display: inline-grid; place-items: center;
+    width: 36px; height: 36px; padding: 0; border-radius: 8px;
+    background: transparent; color: var(--text); font-weight: 400;
+  }
+  .ctl:hover { background: rgba(255, 255, 255, 0.08); }
+  .ctl[hidden] { display: none; }
+  .ctl svg { width: 18px; height: 18px; fill: currentColor; }
+  .seek {
+    flex: 1; min-width: 40px; height: 36px; margin: 0; padding: 0; background: transparent; cursor: pointer;
+    -webkit-appearance: none; appearance: none; --p: 38%;
+  }
+  .seek:disabled { cursor: default; }
+  .seek::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--accent) var(--p), #2b3242 var(--p));
+  }
+  .seek::-moz-range-track { height: 4px; border-radius: 4px; background: #2b3242; }
+  .seek::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
+  .seek::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -4px;
+    border-radius: 50%; background: var(--accent); border: 0;
+  }
+  .seek::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 0; }
+  .seek:disabled::-webkit-slider-thumb { visibility: hidden; }
+  .seek:disabled::-moz-range-thumb { visibility: hidden; }
+  .seek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .time { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip {
+    flex: none; height: 26px; padding: 0 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap;
+    background: transparent; color: var(--accent); border: 1px solid var(--accent);
+  }
+  .chip[aria-pressed="false"] { color: var(--muted); border-color: var(--line); }
   .caption { font-size: 12px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .player:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; }
+  .player:fullscreen .screen { flex: 1; aspect-ratio: auto; }
+  .player:fullscreen .sub { font-size: clamp(20px, 3.2vw, 44px); }
+  @media (max-width: 440px) {
+    .time { display: none; }
+    .controls { gap: 4px; padding: 8px 6px; }
+  }
 
   .features { display: grid; gap: 16px; padding: 0 0 56px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
@@ -168,19 +239,44 @@
       </div>
 
       <div>
-        <div class="player" aria-label="Illustration of the player with subtitles switching language">
-          <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>old-film-1926.mkv</span></div>
-          <div class="screen">
-            <div class="lang" id="lang">Subtitles: English</div>
-            <div class="sub" id="sub">Where have you been all these years?</div>
+        <div class="player" id="player" role="group" aria-label="Lumera Player demo">
+          <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span id="filename">old-film-1926.mkv</span></div>
+          <div class="screen" id="screen">
+            <div class="backdrop" id="backdrop"></div>
+            <video id="video" class="enhanced" playsinline preload="metadata" hidden></video>
+            <div class="sub" id="sub" aria-live="off">Where have you been all these years?</div>
+            <div class="open" id="open">
+              <button type="button" id="openBig">Try it with your own film</button>
+              <small>It plays in this browser. Nothing is uploaded.</small>
+            </div>
+            <p class="badge" id="badge" role="status" hidden></p>
+            <label class="langbox">
+              <span>Subtitles:</span>
+              <select id="lang" aria-label="Subtitle language"></select>
+            </label>
           </div>
           <div class="controls">
-            <span aria-hidden="true">&#9654;</span>
-            <div class="track"><i></i></div>
-            <span class="chip">ENHANCE ON</span>
+            <button type="button" class="ctl" id="play" aria-label="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5v14l11-7z"/></svg>
+            </button>
+            <input type="range" class="seek" id="seek" min="0" max="1000" value="380" step="1" aria-label="Position in the film" disabled>
+            <span class="time" id="time">0:00 / 0:00</span>
+            <button type="button" class="chip" id="enhance" aria-pressed="true">ENHANCE ON</button>
+            <button type="button" class="ctl" id="openSmall" aria-label="Open a film from this device">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+            </button>
+            <button type="button" class="ctl" id="full" aria-label="Full screen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zM5 14h2v3h3v2H5zm12 0h2v5h-5v-2h3z"/></svg>
+            </button>
           </div>
+          <input type="file" id="file" class="visually-hidden" tabindex="-1" aria-hidden="true" accept="video/*,audio/*,.mkv,.mov,.m4v">
         </div>
-        <p class="caption">Interface illustration. A real demo video is coming soon.</p>
+        <p class="caption" id="caption">Live demo. Open a film from your device: it plays in this browser and is never uploaded. Subtitles are written on your device; the first run downloads a speech model once (about 100&nbsp;MB). Enhance here is a light sharpening pass, the app does the full clean-up.</p>
+        <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+          <filter id="lumera-sharpen" color-interpolation-filters="sRGB">
+            <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="0 -0.6 0 -0.6 3.4 -0.6 0 -0.6 0"/>
+          </filter>
+        </svg>
       </div>
     </section>
 
@@ -216,30 +312,6 @@
 </div>
 
 <script>
-  // Subtitle illustration: cycles the same line through several languages.
-  (function () {
-    var lines = [
-      ['English', 'Where have you been all these years?'],
-      ['Español', '¿Dónde has estado todos estos años?'],
-      ['日本語', 'この何年もの間、どこにいたの？'],
-      ['Română', 'Unde ai fost în toți acești ani?'],
-      ['Français', 'Où étais-tu pendant toutes ces années ?']
-    ];
-    var sub = document.getElementById('sub');
-    var lang = document.getElementById('lang');
-    var i = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setInterval(function () {
-      i = (i + 1) % lines.length;
-      sub.style.opacity = 0;
-      setTimeout(function () {
-        lang.textContent = 'Subtitles: ' + lines[i][0];
-        sub.textContent = lines[i][1];
-        sub.style.opacity = 1;
-      }, 350);
-    }, 2600);
-  })();
-
   // Waitlist form: stores each signup as a response in the owner's Google Form.
   // Google Forms does not send CORS headers, so the request is sent with
   // mode "no-cors": the response is opaque, and a resolved fetch means the
@@ -284,6 +356,665 @@
         })
         .then(function () { button.disabled = false; });
     });
+  })();
+</script>
+<script>
+// Player demo. Before a film is opened it shows a sample line in the
+  // chosen language. Once a film is opened it plays the local file, writes
+  // subtitles for it on this device and can sharpen the picture.
+  (function () {
+    var WORKER_SOURCE = "// Speech-to-text worker. Runs Whisper on this device (WebGPU when the\n// browser has it, WebAssembly otherwise) and returns one subtitle per\n// audio chunk, either in the spoken language or translated to English.\nimport {\n  AutoProcessor,\n  AutoTokenizer,\n  WhisperForConditionalGeneration,\n  Tensor\n} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';\n\nlet processor = null;\nlet tokenizer = null;\nlet model = null;\nlet languageIds = null;\nlet startToken = 0;\nlet queue = Promise.resolve();\n\nconst files = {};\n\nfunction report(progress) {\n  if (progress.status !== 'progress' || !progress.total) return;\n  files[progress.file] = [progress.loaded, progress.total];\n  let loaded = 0;\n  let total = 0;\n  for (const name in files) {\n    loaded += files[name][0];\n    total += files[name][1];\n  }\n  self.postMessage({ type: 'progress', percent: Math.round((loaded / total) * 100) });\n}\n\nasync function loadWith(name, device, dtype) {\n  const options = { device: device, dtype: dtype, progress_callback: report };\n  const loaded = await WhisperForConditionalGeneration.from_pretrained(name, options);\n  processor = await AutoProcessor.from_pretrained(name);\n  tokenizer = await AutoTokenizer.from_pretrained(name);\n  model = loaded;\n}\n\nasync function hasGpu() {\n  try {\n    return !!(self.navigator.gpu && (await self.navigator.gpu.requestAdapter()));\n  } catch (error) {\n    return false;\n  }\n}\n\nasync function load() {\n  let device = 'wasm';\n  if (await hasGpu()) {\n    try {\n      await loadWith('onnx-community/whisper-base', 'webgpu', {\n        encoder_model: 'fp32',\n        decoder_model_merged: 'q4'\n      });\n      device = 'webgpu';\n    } catch (error) {\n      model = null;\n    }\n  }\n  if (!model) {\n    await loadWith('onnx-community/whisper-tiny', 'wasm', 'q8');\n  }\n  const config = model.generation_config;\n  languageIds = config.lang_to_id;\n  startToken = config.decoder_start_token_id;\n  self.postMessage({ type: 'ready', device: device });\n}\n\n// Whisper names the spoken language in its first predicted token.\nasync function detectLanguage(features) {\n  const start = new Tensor('int64', BigInt64Array.from([BigInt(startToken)]), [1, 1]);\n  const output = await model({ input_features: features, decoder_input_ids: start });\n  const logits = output.logits.data;\n  let best = null;\n  let bestLogit = -Infinity;\n  let total = 0;\n  const tokens = Object.keys(languageIds);\n  let max = -Infinity;\n  for (const token of tokens) max = Math.max(max, logits[languageIds[token]]);\n  for (const token of tokens) {\n    const logit = logits[languageIds[token]];\n    total += Math.exp(logit - max);\n    if (logit > bestLogit) {\n      bestLogit = logit;\n      best = token;\n    }\n  }\n  return { code: best.slice(2, -2), confidence: Math.exp(bestLogit - max) / total };\n}\n\nasync function transcribe(job) {\n  const inputs = await processor(job.audio);\n  let language = job.language;\n  let confidence = 1;\n  if (!language) {\n    const detected = await detectLanguage(inputs.input_features);\n    language = detected.code;\n    confidence = detected.confidence;\n  }\n  const keepOriginal = job.target === 'orig' || job.target === language || language === 'en';\n  const output = await model.generate({\n    input_features: inputs.input_features,\n    language: language,\n    task: keepOriginal ? 'transcribe' : 'translate',\n    max_new_tokens: 110\n  });\n  const sequences = output.sequences ? output.sequences : output;\n  const text = tokenizer.batch_decode(sequences, { skip_special_tokens: true })[0].trim();\n  return {\n    type: 'result',\n    id: job.id,\n    run: job.run,\n    start: job.start,\n    end: job.end,\n    spoken: language,\n    confidence: confidence,\n    textLanguage: keepOriginal ? language : 'en',\n    text: text\n  };\n}\n\nself.onmessage = function (event) {\n  const message = event.data;\n  if (message.type === 'load') {\n    queue = queue\n      .then(function () { return load(); })\n      .catch(function (error) {\n        self.postMessage({ type: 'failed', reason: String(error && error.message ? error.message : error) });\n      });\n    return;\n  }\n  if (message.type === 'chunk') {\n    queue = queue\n      .then(function () { return transcribe(message); })\n      .then(function (result) { self.postMessage(result); })\n      .catch(function (error) {\n        self.postMessage({ type: 'skipped', id: message.id, run: message.run, reason: String(error && error.message ? error.message : error) });\n      });\n  }\n};\n";
+
+    var SAMPLE = {
+      en: 'Where have you been all these years?',
+      es: '¿Dónde has estado todos estos años?',
+      ja: 'この何年もの間、どこにいたの？',
+      ro: 'Unde ai fost în toți acești ani?',
+      fr: 'Où étais-tu pendant toutes ces années ?'
+    };
+    var SAMPLE_ORDER = ['en', 'es', 'ja', 'ro', 'fr'];
+    var LANGUAGES = [
+      ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'],
+      ['it', 'Italiano'], ['pt', 'Português'], ['ro', 'Română'], ['nl', 'Nederlands'],
+      ['pl', 'Polski'], ['ru', 'Русский'], ['uk', 'Українська'], ['tr', 'Türkçe'],
+      ['el', 'Ελληνικά'], ['hu', 'Magyar'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
+      ['bg', 'Български'], ['hr', 'Hrvatski'], ['sl', 'Slovenščina'], ['lt', 'Lietuvių'],
+      ['sv', 'Svenska'], ['da', 'Dansk'], ['no', 'Norsk'], ['fi', 'Suomi'],
+      ['ar', 'العربية'], ['he', 'עברית'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'],
+      ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['kn', 'ಕನ್ನಡ'], ['mr', 'मराठी'],
+      ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['ja', '日本語'],
+      ['ko', '한국어'], ['zh', '中文 (简体)'], ['zh-Hant', '中文 (繁體)']
+    ];
+
+    var SAMPLE_RATE = 16000;
+    var CHUNK_MIN = 3.5;      // seconds of film before a pause may end a chunk
+    var CHUNK_MAX = 7;        // seconds of film after which a chunk always ends
+    var QUIET_BLOCK = 0.01;   // loudness under which a block counts as a pause
+    var SILENT_CHUNK = 0.003; // loudness under which a chunk is not transcribed
+    var LEAD_FAST = 15;       // listen at FAST speed until this far ahead
+    var FAST = 2.5;           // listening speed while catching up
+    var LEAD_MAX = 60;        // stop listening when this far ahead
+    var LEAD_START = 8;       // subtitles ready this far ahead before the film starts itself
+    var MAX_WAITING = 3;      // chunks waiting for the model before listening pauses
+    var LONG_LINE = 84;
+
+    function byId(id) { return document.getElementById(id); }
+    var player = byId('player');
+    var backdrop = byId('backdrop');
+    var video = byId('video');
+    var sub = byId('sub');
+    var openBox = byId('open');
+    var badge = byId('badge');
+    var select = byId('lang');
+    var playButton = byId('play');
+    var playIcon = byId('playIcon');
+    var seek = byId('seek');
+    var time = byId('time');
+    var enhance = byId('enhance');
+    var fullButton = byId('full');
+    var fileInput = byId('file');
+    var fileName = byId('filename');
+
+    var hasTranslator = typeof self.Translator === 'function' || typeof self.Translator === 'object';
+    var translators = {};
+    var film = false;
+    var fileUrl = null;
+    var cycle = null;
+    var notice = null;
+    var noticeTimer = null;
+    var packNotice = false;
+
+    // The scout is a second, silent copy of the film that plays ahead of the
+    // picture so each line is written before it is spoken on screen.
+    var scout = document.createElement('video');
+    scout.preload = 'auto';
+    scout.playsInline = true;
+    scout.preservesPitch = false;
+
+    var engine = {
+      worker: null, ready: false, failed: null, percent: 0,
+      run: 0, waiting: 0, nextId: 1,
+      cues: [], spoken: null, from: 0, done: 0,
+      context: null, blocks: [], samples: 0, chunkStart: 0, energy: 0,
+      autoStart: false
+    };
+
+    function languageName(code) {
+      for (var i = 0; i < LANGUAGES.length; i++) {
+        if (LANGUAGES[i][0] === code) return LANGUAGES[i][1];
+      }
+      try {
+        return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) || code;
+      } catch (error) {
+        return code;
+      }
+    }
+
+    function addOption(code, label) {
+      var option = document.createElement('option');
+      option.value = code;
+      option.textContent = label;
+      select.appendChild(option);
+    }
+
+    function hasOption(code) {
+      return !!select.querySelector('option[value="' + code + '"]');
+    }
+
+    function buildLanguageList() {
+      addOption('en', 'English');
+      addOption('orig', 'Original language');
+      SAMPLE_ORDER.slice(1).forEach(function (code) { addOption(code, languageName(code)); });
+      select.value = 'en';
+      if (!hasTranslator) return;
+      // Add every language this browser can translate into on the device.
+      LANGUAGES.forEach(function (entry) {
+        if (hasOption(entry[0])) return;
+        self.Translator.availability({ sourceLanguage: 'en', targetLanguage: entry[0] })
+          .then(function (state) {
+            if (state !== 'unavailable' && !hasOption(entry[0])) addOption(entry[0], entry[1]);
+          })
+          .catch(function () {});
+      });
+    }
+
+    function showNotice(text, isError, seconds) {
+      notice = { text: text, error: !!isError };
+      clearTimeout(noticeTimer);
+      if (seconds) {
+        noticeTimer = setTimeout(function () { notice = null; refreshBadge(); }, seconds * 1000);
+      }
+      refreshBadge();
+    }
+
+    function refreshBadge() {
+      var text = '';
+      var error = false;
+      if (notice) {
+        text = notice.text;
+        error = notice.error;
+      } else if (packNotice) {
+        text = 'Downloading the language pack…';
+      } else if (film && engine.failed) {
+        text = 'Subtitles could not start in this browser.';
+        error = true;
+      } else if (film && !engine.ready) {
+        text = 'Loading the speech model… ' + engine.percent + '%';
+      } else if (film && engine.autoStart) {
+        text = 'Preparing subtitles…';
+      } else if (film && !video.paused && !video.ended && engine.done < video.currentTime + 0.5 && !scout.ended) {
+        text = 'Writing subtitles…';
+      }
+      badge.textContent = text;
+      badge.title = film && engine.failed && !notice ? String(engine.failed) : '';
+      badge.className = error ? 'badge err' : 'badge';
+      badge.hidden = !text;
+    }
+
+    // Returns a promise for an on-device translator, or null when this
+    // browser cannot translate between the two languages.
+    function translatorFor(source, target) {
+      var key = source + '>' + target;
+      if (translators[key]) return translators[key];
+      if (!hasTranslator) return Promise.resolve(null);
+      translators[key] = self.Translator.availability({ sourceLanguage: source, targetLanguage: target })
+        .then(function (state) {
+          if (state === 'unavailable') return null;
+          if (state !== 'available') {
+            packNotice = true;
+            refreshBadge();
+          }
+          return self.Translator.create({ sourceLanguage: source, targetLanguage: target });
+        })
+        .catch(function () { return null; })
+        .then(function (translator) {
+          packNotice = false;
+          refreshBadge();
+          if (!translator) delete translators[key];
+          return translator;
+        });
+      return translators[key];
+    }
+
+    function translate(text, source, target) {
+      return translatorFor(source, target).then(function (translator) {
+        return translator ? translator.translate(text) : null;
+      });
+    }
+
+    // ---- Sample line, shown until a film is opened -------------------------
+
+    function showSample(code) {
+      if (code === 'orig') code = 'en';
+      if (SAMPLE[code]) {
+        sub.textContent = SAMPLE[code];
+        return;
+      }
+      translate(SAMPLE.en, 'en', code).then(function (text) {
+        if (film || select.value !== code) return;
+        if (text) {
+          SAMPLE[code] = text;
+          sub.textContent = text;
+        } else {
+          showNotice('This browser cannot write ' + languageName(code) + ' yet.', true, 5);
+        }
+      });
+    }
+
+    function startCycle() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var index = 0;
+      cycle = setInterval(function () {
+        index = (index + 1) % SAMPLE_ORDER.length;
+        sub.style.opacity = 0;
+        setTimeout(function () {
+          if (!cycle) return;
+          select.value = SAMPLE_ORDER[index];
+          sub.textContent = SAMPLE[SAMPLE_ORDER[index]];
+          sub.style.opacity = 1;
+        }, 350);
+      }, 2600);
+    }
+
+    function stopCycle() {
+      clearInterval(cycle);
+      cycle = null;
+      sub.style.opacity = 1;
+    }
+
+    // ---- Subtitles for an opened film ---------------------------------------
+
+    function startWorker() {
+      if (engine.worker) return;
+      try {
+        var url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: 'text/javascript' }));
+        engine.worker = new Worker(url, { type: 'module' });
+      } catch (error) {
+        engine.failed = String(error);
+        refreshBadge();
+        return;
+      }
+      engine.worker.onmessage = onWorkerMessage;
+      engine.worker.onerror = function (event) {
+        engine.failed = event.message || 'worker error';
+        refreshBadge();
+      };
+      engine.worker.postMessage({ type: 'load' });
+    }
+
+    function onWorkerMessage(event) {
+      var message = event.data;
+      if (message.type === 'progress') {
+        engine.percent = Math.max(engine.percent, Math.min(99, message.percent));
+      } else if (message.type === 'ready') {
+        engine.ready = true;
+        engine.device = message.device;
+      } else if (message.type === 'failed') {
+        engine.failed = message.reason;
+      } else if (message.run === engine.run) {
+        engine.waiting = Math.max(0, engine.waiting - 1);
+        engine.done = Math.max(engine.done, message.end || 0);
+        if (message.type === 'result') addResult(message);
+      }
+      refreshBadge();
+    }
+
+    function cleanLine(text) {
+      text = text.replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      if (/^[\[(♪*].*[\])♪*]$/.test(text)) return '';
+      if (!/[A-Za-z0-9À-￿]/.test(text)) return '';
+      return text;
+    }
+
+    function addResult(result) {
+      if (!engine.spoken && result.confidence >= 0.5) {
+        engine.spoken = result.spoken;
+        showNotice('Spoken language: ' + languageName(result.spoken), false, 4);
+      }
+      var text = cleanLine(result.text);
+      var last = engine.cues[engine.cues.length - 1];
+      if (!text || (last && last.text === text)) return;
+
+      var parts = [text];
+      if (text.length > LONG_LINE) {
+        var middle = Math.floor(text.length / 2);
+        var after = text.indexOf(' ', middle);
+        var before = text.lastIndexOf(' ', middle);
+        var cut = after < 0 || (before > 0 && middle - before < after - middle) ? before : after;
+        if (cut > 0) parts = [text.slice(0, cut), text.slice(cut + 1)];
+      }
+      var start = result.start;
+      parts.forEach(function (part) {
+        var end = start + (result.end - result.start) * (part.length / text.length);
+        var cue = {
+          start: start, end: end, text: part,
+          language: result.textLanguage,
+          original: result.textLanguage === result.spoken,
+          translated: {}
+        };
+        engine.cues.push(cue);
+        prepareCue(cue, select.value);
+        start = end;
+      });
+    }
+
+    function cueNeedsTranslation(cue, target) {
+      return target !== 'orig' && target !== cue.language;
+    }
+
+    function prepareCue(cue, target) {
+      if (!cueNeedsTranslation(cue, target) || cue.translated[target] !== undefined) return;
+      cue.translated[target] = '';
+      translate(cue.text, cue.language, target).then(function (text) {
+        cue.translated[target] = text || '';
+      });
+    }
+
+    function cueText(cue, target) {
+      if (target === 'orig') return cue.original ? cue.text : '';
+      if (target === cue.language) return cue.text;
+      return cue.translated[target] || '';
+    }
+
+    function setUpAudio() {
+      if (engine.context) return;
+      var Context = window.AudioContext || window.webkitAudioContext;
+      var context = new Context();
+      var source = context.createMediaElementSource(scout);
+      var tap = context.createScriptProcessor(4096, 1, 1);
+      var silent = context.createGain();
+      silent.gain.value = 0;
+      source.connect(tap);
+      tap.connect(silent);
+      silent.connect(context.destination);
+      tap.onaudioprocess = onAudio;
+      engine.context = context;
+    }
+
+    function resample(input, ratio) {
+      var length = Math.floor(input.length / ratio);
+      var output = new Float32Array(length);
+      var last = input.length - 1;
+      var i, j;
+      if (ratio >= 2) {
+        for (i = 0; i < length; i++) {
+          var from = Math.floor(i * ratio);
+          var to = Math.min(input.length, Math.floor((i + 1) * ratio));
+          var sum = 0;
+          for (j = from; j < to; j++) sum += input[j];
+          output[i] = sum / (to - from);
+        }
+        return output;
+      }
+      for (i = 0; i < length; i++) {
+        var position = i * ratio;
+        j = Math.floor(position);
+        var next = j < last ? input[j + 1] : input[j];
+        output[i] = input[j] + (next - input[j]) * (position - j);
+      }
+      return output;
+    }
+
+    function onAudio(event) {
+      if (!film || scout.paused || scout.seeking || scout.ended) return;
+      var input = event.inputBuffer.getChannelData(0);
+      var now = scout.currentTime;
+      if (!engine.samples) {
+        engine.chunkStart = Math.max(0, now - (input.length / engine.context.sampleRate) * scout.playbackRate);
+      }
+
+      // The scout plays faster than real time without pitch correction, so
+      // its sound is simply the film's sound sped up. Reading it back at the
+      // matching rate restores the original speech at the model's sample rate.
+      var ratio = engine.context.sampleRate / (SAMPLE_RATE * scout.playbackRate);
+      var block = resample(input, ratio);
+      var length = block.length;
+      var power = 0;
+      for (var i = 0; i < length; i++) power += block[i] * block[i];
+      engine.blocks.push(block);
+      engine.samples += length;
+      engine.energy += power;
+
+      var span = now - engine.chunkStart;
+      var quiet = Math.sqrt(power / Math.max(1, length)) < QUIET_BLOCK;
+      if (span >= CHUNK_MAX || (span >= CHUNK_MIN && quiet)) sendChunk(now);
+    }
+
+    function sendChunk(end) {
+      var samples = engine.samples;
+      var loudness = Math.sqrt(engine.energy / Math.max(1, samples));
+      var audio = new Float32Array(samples);
+      var offset = 0;
+      engine.blocks.forEach(function (block) {
+        audio.set(block, offset);
+        offset += block.length;
+      });
+      var start = engine.chunkStart;
+      engine.blocks = [];
+      engine.samples = 0;
+      engine.energy = 0;
+
+      if (samples < SAMPLE_RATE * 0.4 || loudness < SILENT_CHUNK || !engine.ready) {
+        if (!engine.waiting) engine.done = Math.max(engine.done, end);
+        return;
+      }
+      engine.waiting += 1;
+      engine.worker.postMessage({
+        type: 'chunk', id: engine.nextId++, run: engine.run,
+        audio: audio, start: start, end: end,
+        target: select.value, language: engine.spoken
+      }, [audio.buffer]);
+    }
+
+    // Throw away what was written and start listening again from a point in
+    // the film: after a jump, or when the new language needs a fresh pass.
+    function listenFrom(position) {
+      engine.run += 1;
+      engine.waiting = 0;
+      engine.cues = [];
+      engine.blocks = [];
+      engine.samples = 0;
+      engine.energy = 0;
+      engine.from = position;
+      engine.done = position;
+      try { scout.currentTime = position; } catch (error) {}
+    }
+
+    function steer() {
+      if (!film || engine.failed || !engine.ready || video.seeking || scout.readyState < 1) {
+        refreshBadge();
+        return;
+      }
+      var lead = scout.currentTime - video.currentTime;
+      if (!scout.seeking && (lead < -0.5 || video.currentTime < engine.from - 0.5)) {
+        listenFrom(video.currentTime);
+        refreshBadge();
+        return;
+      }
+      if (engine.autoStart) {
+        var enough = Math.min(LEAD_START, (scout.duration || LEAD_START) - 0.25);
+        if (engine.done >= enough || (scout.ended && !engine.waiting)) startFilm();
+      }
+      var listen = !scout.ended && lead < LEAD_MAX && engine.waiting < MAX_WAITING;
+      scout.playbackRate = lead < LEAD_FAST ? FAST : 1;
+      if (listen && scout.paused) {
+        if (engine.context.state === 'suspended') engine.context.resume();
+        var started = scout.play();
+        if (started && started.catch) started.catch(function () {});
+      } else if (!listen && !scout.paused) {
+        scout.pause();
+      }
+      refreshBadge();
+    }
+
+    scout.addEventListener('ended', function () {
+      if (engine.samples) sendChunk(scout.duration || scout.currentTime);
+      else if (!engine.waiting) engine.done = Math.max(engine.done, scout.duration || 0);
+    });
+
+    function changeFilmLanguage(target) {
+      var cues = engine.cues;
+      var reusable = cues.every(function (cue) {
+        if (target === 'orig') return cue.original;
+        if (target === engine.spoken) return cue.language === target;
+        return cue.language === target || (hasTranslator && cue.language === 'en');
+      });
+      if (!reusable) {
+        listenFrom(video.currentTime);
+        return;
+      }
+      cues.forEach(function (cue) { prepareCue(cue, target); });
+    }
+
+    function onLanguageChange() {
+      var target = select.value;
+      stopCycle();
+      if (!film) {
+        showSample(target);
+        return;
+      }
+      if (target === 'orig' || target === 'en' || target === engine.spoken) {
+        changeFilmLanguage(target);
+        return;
+      }
+      translatorFor('en', target).then(function (translator) {
+        if (select.value !== target) return;
+        if (translator) {
+          changeFilmLanguage(target);
+        } else {
+          showNotice('This browser can write the original language or English. Chrome on a computer adds more.', true, 7);
+          select.value = 'en';
+          changeFilmLanguage('en');
+        }
+      });
+    }
+
+    // ---- Opening and playing a film -----------------------------------------
+
+    function formatTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) seconds = 0;
+      seconds = Math.floor(seconds);
+      var hours = Math.floor(seconds / 3600);
+      var minutes = Math.floor((seconds % 3600) / 60);
+      var rest = seconds % 60;
+      var tail = (rest < 10 ? '0' : '') + rest;
+      if (hours) return hours + ':' + (minutes < 10 ? '0' : '') + minutes + ':' + tail;
+      return minutes + ':' + tail;
+    }
+
+    function refreshProgress() {
+      var duration = video.duration;
+      var position = video.currentTime;
+      var share = isFinite(duration) && duration > 0 ? position / duration : 0;
+      seek.value = Math.round(share * 1000);
+      seek.style.setProperty('--p', (share * 100).toFixed(2) + '%');
+      time.textContent = formatTime(position) + ' / ' + formatTime(duration);
+    }
+
+    function refreshPlayButton() {
+      var playing = film && !video.paused && !video.ended;
+      playIcon.setAttribute('d', playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z');
+      playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    }
+
+    function openFile(file) {
+      if (!file) return;
+      stopCycle();
+      if (fileUrl) URL.revokeObjectURL(fileUrl);
+      fileUrl = URL.createObjectURL(file);
+      film = true;
+      notice = null;
+      player.classList.add('film');
+      fileName.textContent = file.name;
+      sub.textContent = '';
+      openBox.hidden = true;
+      video.hidden = false;
+      seek.disabled = false;
+      engine.spoken = null;
+      setUpAudio();
+      startWorker();
+      video.src = fileUrl;
+      scout.src = fileUrl;
+      listenFrom(0);
+      engine.autoStart = true;
+      refreshProgress();
+      refreshPlayButton();
+      refreshBadge();
+    }
+
+    function startFilm() {
+      engine.autoStart = false;
+      var started = video.play();
+      if (started && started.catch) started.catch(function () {});
+    }
+
+    function togglePlay() {
+      if (!film) {
+        fileInput.click();
+        return;
+      }
+      if (video.paused || video.ended) {
+        startFilm();
+      } else {
+        engine.autoStart = false;
+        video.pause();
+      }
+    }
+
+    function drawSubtitle() {
+      if (film) {
+        var position = video.currentTime;
+        var target = select.value;
+        var text = '';
+        for (var i = engine.cues.length - 1; i >= 0; i--) {
+          var cue = engine.cues[i];
+          if (position >= cue.start && position < cue.end) {
+            text = cueText(cue, target);
+            break;
+          }
+        }
+        if (sub.textContent !== text) sub.textContent = text;
+      }
+      requestAnimationFrame(drawSubtitle);
+    }
+
+    video.addEventListener('loadedmetadata', function () {
+      backdrop.hidden = video.videoWidth > 0;
+      refreshProgress();
+    });
+    video.addEventListener('timeupdate', refreshProgress);
+    video.addEventListener('durationchange', refreshProgress);
+    ['play', 'pause', 'ended'].forEach(function (name) {
+      video.addEventListener(name, function () {
+        refreshPlayButton();
+        refreshBadge();
+      });
+    });
+    video.addEventListener('error', function () {
+      if (!film) return;
+      film = false;
+      engine.autoStart = false;
+      player.classList.remove('film');
+      scout.pause();
+      video.hidden = true;
+      backdrop.hidden = false;
+      openBox.hidden = false;
+      seek.disabled = true;
+      sub.textContent = '';
+      refreshPlayButton();
+      showNotice('This browser cannot play that file. Try an MP4 or WebM film.', true, 8);
+    });
+    video.addEventListener('click', togglePlay);
+
+    playButton.addEventListener('click', togglePlay);
+    byId('openBig').addEventListener('click', function () { fileInput.click(); });
+    byId('openSmall').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+      openFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+
+    seek.addEventListener('input', function () {
+      if (!film || !isFinite(video.duration)) return;
+      video.currentTime = (seek.value / 1000) * video.duration;
+      refreshProgress();
+    });
+
+    enhance.addEventListener('click', function () {
+      var on = enhance.getAttribute('aria-pressed') !== 'true';
+      enhance.setAttribute('aria-pressed', on ? 'true' : 'false');
+      enhance.textContent = on ? 'ENHANCE ON' : 'ENHANCE OFF';
+      video.classList.toggle('enhanced', on);
+      backdrop.classList.toggle('soft', !on);
+    });
+
+    select.addEventListener('change', onLanguageChange);
+
+    if (player.requestFullscreen) {
+      fullButton.addEventListener('click', function () {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else player.requestFullscreen();
+      });
+    } else {
+      fullButton.hidden = true;
+    }
+
+    player.addEventListener('dragover', function (event) {
+      event.preventDefault();
+      player.classList.add('drag');
+    });
+    player.addEventListener('dragleave', function () { player.classList.remove('drag'); });
+    player.addEventListener('drop', function (event) {
+      event.preventDefault();
+      player.classList.remove('drag');
+      if (event.dataTransfer && event.dataTransfer.files.length) openFile(event.dataTransfer.files[0]);
+    });
+
+    buildLanguageList();
+    startCycle();
+    setInterval(steer, 250);
+    requestAnimationFrame(drawSubtitle);
   })();
 </script>
 </body>
