@@ -206,7 +206,7 @@
       <h3>Which platforms?</h3>
       <p>Windows is planned first. Tell us where you would use it in the form, and that decides what comes next.</p>
       <h3>What happens with my email?</h3>
-      <p>It is used only to tell you about the launch. The form is delivered through FormSubmit, a form-to-email service. Write to <a href="mailto:alexalghisi@gmail.com">alexalghisi@gmail.com</a> to be removed.</p>
+      <p>It is used only to tell you about the launch, and is stored in a private Google Form. Write to <a href="mailto:alexalghisi@gmail.com">alexalghisi@gmail.com</a> to be removed.</p>
     </section>
   </main>
 
@@ -240,9 +240,14 @@
     }, 2600);
   })();
 
-  // Waitlist form: posts the signup to the form-to-email endpoint.
+  // Waitlist form: stores each signup as a response in the owner's Google Form.
+  // Google Forms does not send CORS headers, so the request is sent with
+  // mode "no-cors": the response is opaque, and a resolved fetch means the
+  // request reached Google.
   (function () {
-    var ENDPOINT = 'https://formsubmit.co/ajax/alexalghisi@gmail.com';
+    var ENDPOINT = 'https://docs.google.com/forms/d/e/1FAIpQLSdWohpt7S4X7G6fY8ns-wEK2O8qGphzvMEh2PH18Ax9OGGHvw/formResponse';
+    var FIELD_EMAIL = 'entry.35058698';
+    var FIELD_PLATFORM = 'entry.128863779';
     var form = document.getElementById('waitlist');
     var status = document.getElementById('status');
     var button = document.getElementById('submit');
@@ -265,25 +270,17 @@
       button.disabled = true;
       show('Sending…', '');
 
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          email: email,
-          platform: form.platform.value,
-          _subject: 'Lumera Player waitlist signup',
-          _template: 'table',
-          _captcha: 'false'
-        })
-      })
-        .then(function (response) { return response.json().then(function (data) { return { ok: response.ok, data: data }; }); })
-        .then(function (result) {
-          if (!result.ok || String(result.data.success) !== 'true') throw new Error('rejected');
+      var body = new URLSearchParams();
+      body.append(FIELD_EMAIL, email);
+      body.append(FIELD_PLATFORM, form.platform.value);
+
+      fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: body })
+        .then(function () {
           form.reset();
           show('You are on the list. We will email you when it is ready.', 'ok');
         })
         .catch(function () {
-          show('That did not go through. Please try again, or email alexalghisi@gmail.com.', 'err');
+          show('That did not go through. Please check your connection and try again.', 'err');
         })
         .then(function () { button.disabled = false; });
     });
