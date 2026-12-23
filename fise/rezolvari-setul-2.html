@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setul 2 — Rezolvări</title><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"><style>:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pa:light-dark(#fff,#211f1c);--ink:light-dark(#141210,#ece8e2);--mu:light-dark(#5d5850,#a9a298);--ac:#c8371e;--ln:light-dark(#d9d5ce,#36322d);--cd:light-dark(#f6f4f0,#151311)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}h2{font-size:24px;margin:0 0 6px}h3{font-size:17px;margin:0}
+.lead,.m{color:var(--mu)}.lead{max-width:68ch;margin:0}
+.rules{background:var(--pa);border-left:4px solid var(--ac);border-radius:6px;padding:16px 20px;margin-top:18px}.rules li{margin:4px 0}
+.card{background:var(--pa);border:1px solid var(--ln);border-radius:6px;padding:14px 18px;margin:10px 0}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nr{font:600 14px "JetBrains Mono",monospace;background:var(--ink);color:var(--pa);border-radius:4px;padding:2px 8px}
+.tag{font-size:13px;color:var(--mu);border:1px solid var(--ln);border-radius:4px;padding:1px 7px}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 4px}.lk{font-weight:600;text-underline-offset:3px}.lk.c{color:var(--ac)}
+pre{overflow-x:auto;background:var(--cd);border:1px solid var(--ln);border-radius:5px;padding:12px;margin:8px 0;font:13.5px/1.5 "JetBrains Mono",monospace}
+ol.opt{list-style:upper-alpha;margin:6px 0 0;padding-left:24px}ol.opt code{font-family:"JetBrains Mono",monospace;font-size:14px}
+.ok{color:var(--ac);font-weight:700}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--ln)}nav.scroll a{flex:none;text-decoration:none;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--pa);font-size:14px}
+button.ans{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:10px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--cd);color:var(--ink);font:inherit;cursor:pointer}button.ans:hover:not(:disabled){border-color:var(--ink)}button.ans:focus-visible{outline:2px solid var(--ac);outline-offset:2px}button.ans code{font-family:"JetBrains Mono",monospace}
+button.ans.good{background:#e5f4e4;border-color:#2e7d32;color:#14301a}button.ans.bad{background:#fbebeb;border-color:#c8371e;color:#4a120a}button.ans:disabled{cursor:default}
+.fb{font-weight:700;margin:8px 0 2px}.fb.good{color:#2e7d32}.fb.bad{color:var(--ac)}#score{color:var(--ink)}
+@media print{nav{display:none}.card{break-inside:avoid}}</style></head><body><header class="band"><h1>Setul 2 — Rezolvări</h1><p class="lead">Doar pentru profesor. Toate răspunsurile și programele au fost compilate și verificate: grilele prin rulare, subprogramele pe exemplele din enunț, programele pe cele 10 teste ale fiecărei probleme de pe collaborare.ro.</p></header><nav class="scroll"><a href="#g">I. Grile</a><a href="#s">II. Subprograme (pbinfo)</a><a href="#p">III. Programe (collaborare.ro)</a></nav><section class="band" id="g"><h2>I. Grile — 2 minute fiecare</h2><p class="m">Fără calculator. Urmărește codul pe hârtie, apoi apasă pe răspuns: o singură încercare pe grilă.</p><article class="card"><div class="hd"><span class="nr">G1</span><h3>Ce valoare are f(38512)?</h3></div><pre><code>int f(int n)
+{
+    if (n &lt; 10) return n;
+    int m = f(n / 10);
+    if (n % 10 &gt; m) return n % 10;
+    return m;
+}</code></pre><ol class="opt"><li><code>2</code></li><li><code>5</code></li><li class=ok><code>8</code></li><li><code>3</code></li></ol><p><span class="ok">Răspuns: C.</span> Funcția întoarce cifra maximă: din 3, 8, 5, 1, 2 cea mai mare este 8.</p></article><article class="card"><div class="hd"><span class="nr">G2</span><h3>Ce se afișează la apelul f(2047)?</h3></div><pre><code>void f(int n)
+{
+    if (n &gt; 0)
+    {
+        cout &lt;&lt; n % 10;
+        f(n / 10);
+    }
+}</code></pre><ol class="opt"><li><code>2047</code></li><li class=ok><code>7402</code></li><li><code>742</code></li><li><code>13</code></li></ol><p><span class="ok">Răspuns: B.</span> Afișarea e înainte de apel, deci cifrele ies de la ultima la prima: 7402.</p></article><article class="card"><div class="hd"><span class="nr">G3</span><h3>Ce valoare are f(6)?</h3></div><pre><code>int f(int n)
+{
+    if (n == 0) return 1;
+    return 2 * f(n - 1);
+}</code></pre><ol class="opt"><li><code>12</code></li><li><code>32</code></li><li class=ok><code>64</code></li><li><code>128</code></li></ol><p><span class="ok">Răspuns: C.</span> f(n) = 2 la puterea n, deci f(6) = 64.</p></article><article class="card"><div class="hd"><span class="nr">G4</span><h3>Ce se afișează?</h3></div><pre><code>void f(int &amp;x) { x = x * 2; }
+...
+int a = 5;
+f(a);
+f(a);
+cout &lt;&lt; a;</code></pre><ol class="opt"><li><code>5</code></li><li><code>10</code></li><li class=ok><code>20</code></li><li><code>25</code></li></ol><p><span class="ok">Răspuns: C.</span> x e transmis prin referință (&amp;), deci a se modifică: 5 → 10 → 20.</p></article><article class="card"><div class="hd"><span class="nr">G5</span><h3>Ce se afișează?</h3></div><pre><code>void f(int x) { x = x * 2; }
+...
+int a = 5;
+f(a);
+cout &lt;&lt; a;</code></pre><ol class="opt"><li class=ok><code>5</code></li><li><code>10</code></li><li><code>0</code></li><li><code>eroare</code></li></ol><p><span class="ok">Răspuns: A.</span> x e transmis prin valoare: funcția lucrează pe o copie, iar a rămâne 5.</p></article><article class="card"><div class="hd"><span class="nr">G6</span><h3>Pentru v = (1, 2, 3, 4, 5), de câte ori se apelează f în total la apelul f(v, 0, 4)?</h3></div><pre><code>int f(int v[], int st, int dr)
+{
+    if (st == dr) return v[st];
+    int m = (st + dr) / 2;
+    return f(v, st, m) + f(v, m + 1, dr);
+}</code></pre><ol class="opt"><li><code>5</code></li><li><code>8</code></li><li class=ok><code>9</code></li><li><code>15</code></li></ol><p><span class="ok">Răspuns: C.</span> Fiecare element ajunge într-un apel de bază (5 apeluri), plus 4 apeluri care împart: 9 apeluri.</p></article><article class="card"><div class="hd"><span class="nr">G7</span><h3>Ce valoare are f(36, 24)?</h3></div><pre><code>int f(int a, int b)
+{
+    if (a == b) return a;
+    if (a &gt; b) return f(a - b, b);
+    return f(a, b - a);
+}</code></pre><ol class="opt"><li><code>6</code></li><li class=ok><code>12</code></li><li><code>24</code></li><li><code>4</code></li></ol><p><span class="ok">Răspuns: B.</span> Euclid prin scăderi: (36,24) → (12,24) → (12,12) → 12.</p></article><article class="card"><div class="hd"><span class="nr">G8</span><h3>O matrice are 3 linii și 4 coloane (indici de la 0), cu a[i][j] = i · j. Cât este suma tuturor elementelor?</h3></div><ol class="opt"><li><code>12</code></li><li class=ok><code>18</code></li><li><code>24</code></li><li><code>6</code></li></ol><p><span class="ok">Răspuns: B.</span> Suma este (0+1+2) · (0+1+2+3) = 3 · 6 = 18.</p></article><article class="card"><div class="hd"><span class="nr">G9</span><h3>Ce valoare are f(24617)?</h3></div><pre><code>int f(int n)
+{
+    if (n == 0) return 0;
+    return (n % 2 == 0) + f(n / 10);
+}</code></pre><ol class="opt"><li><code>2</code></li><li class=ok><code>3</code></li><li><code>5</code></li><li><code>1</code></li></ol><p><span class="ok">Răspuns: B.</span> n % 2 ține de ultima cifră, deci se numără cifrele pare: 2, 4, 6 → 3.</p></article><article class="card"><div class="hd"><span class="nr">G10</span><h3>Pentru n = 5, ce valoare are cnt?</h3></div><pre><code>int cnt = 0;
+for (int i = 0; i &lt; n; i++)
+    for (int j = 0; j &lt; n; j++)
+        if (i &lt; j) cnt++;</code></pre><ol class="opt"><li><code>5</code></li><li class=ok><code>10</code></li><li><code>15</code></li><li><code>25</code></li></ol><p><span class="ok">Răspuns: B.</span> Sunt elementele de deasupra diagonalei principale: 4 + 3 + 2 + 1 = 10.</p></article></section><section class="band" id="s"><h2>II. Subprograme (tip Subiectul III) — 12 minute fiecare</h2><p class="m">Unde scrie „doar funcția”, pe pbinfo se trimite doar subprogramul, fără main. Enunțul complet e la link.</p><article class="card"><div class="hd"><span class="nr">S1</span><h3>SumCifRec</h3><span class="tag">pbinfo #823</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/823/sumcifrec">Deschide pe pbinfo</a></div><p>Funcția sumcif(n) returnează suma cifrelor lui n, recursiv.</p><p><b>Ideea:</b> Suma cifrelor lui n = ultima cifră (n % 10) + suma cifrelor lui n / 10. Ne oprim când n devine 0.</p><pre><code>int sumcif(int n)
+{
+    if (n == 0)
+        return 0;
+    return n % 10 + sumcif(n / 10);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S2</span><h3>NrCifreZeroRec</h3><span class="tag">pbinfo #822</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/822/nrcifrezerorec">Deschide pe pbinfo</a></div><p>Funcția nr_cif_zero(n) returnează câte cifre de 0 are n, recursiv.</p><p><b>Ideea:</b> Verificăm ultima cifră (dacă e 0 adunăm 1) și continuăm cu n / 10. Când rămâne o singură cifră, ne oprim (atenție: numărul 0 are o cifră egală cu 0).</p><pre><code>int nr_cif_zero(int n)
+{
+    if (n &lt; 10)                       // o singură cifră
+        return (n == 0);
+    return (n % 10 == 0) + nr_cif_zero(n / 10);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S3</span><h3>CifMaxRec</h3><span class="tag">pbinfo #824</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/824/cifmaxrec">Deschide pe pbinfo</a></div><p>Funcția cifmax(n) returnează cifra maximă a lui n, recursiv.</p><p><b>Ideea:</b> Aflăm recursiv cifra maximă a lui n / 10 și o comparăm cu ultima cifră. Un număr de o cifră este propriul lui maxim.</p><pre><code>int cifmax(int n)
+{
+    if (n &lt; 10)
+        return n;
+    int m = cifmax(n / 10);
+    if (n % 10 &gt; m)
+        return n % 10;
+    return m;
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S4</span><h3>CifMinRec</h3><span class="tag">pbinfo #825</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/825/cifminrec">Deschide pe pbinfo</a></div><p>Funcția cifmin(n) returnează cifra minimă a lui n, recursiv.</p><p><b>Ideea:</b> La fel ca la cifra maximă, doar că păstrăm cifra mai mică.</p><pre><code>int cifmin(int n)
+{
+    if (n &lt; 10)
+        return n;
+    int m = cifmin(n / 10);
+    if (n % 10 &lt; m)
+        return n % 10;
+    return m;
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S5</span><h3>CifDiv3Rec</h3><span class="tag">pbinfo #4206</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/4206/cifdiv3rec">Deschide pe pbinfo</a></div><p>Funcția CifDiv3Rec(n) returnează câte cifre ale lui n se împart la 3.</p><p><b>Ideea:</b> Numărăm 1 dacă ultima cifră se împarte la 3 (0, 3, 6, 9) și continuăm cu n / 10.</p><pre><code>int CifDiv3Rec(int n)
+{
+    if (n &lt; 10)
+        return (n % 3 == 0);
+    return (n % 10 % 3 == 0) + CifDiv3Rec(n / 10);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S6</span><h3>ExistaImpareRec</h3><span class="tag">pbinfo #4208</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/4208/existaimparerec">Deschide pe pbinfo</a></div><p>Funcția ExistaImpareRec(n) returnează 1 dacă n are măcar o cifră impară, altfel 0.</p><p><b>Ideea:</b> Dacă ultima cifră e impară, răspunsul e 1 imediat. Dacă am terminat cifrele (n = 0), nu am găsit nimic → 0.</p><pre><code>int ExistaImpareRec(int n)
+{
+    if (n == 0)
+        return 0;
+    if (n % 10 % 2 == 1)
+        return 1;
+    return ExistaImpareRec(n / 10);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S7</span><h3>CmmdcRec</h3><span class="tag">pbinfo #821</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/821/cmmdcrec">Deschide pe pbinfo</a></div><p>Funcția cmmdc(a, b) returnează cel mai mare divizor comun, recursiv (Euclid).</p><p><b>Ideea:</b> Algoritmul lui Euclid scris recursiv: cmmdc(a, b) = cmmdc(b, a % b), iar când b ajunge 0, răspunsul este a.</p><pre><code>int cmmdc(int a, int b)
+{
+    if (b == 0)
+        return a;
+    return cmmdc(b, a % b);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S8</span><h3>AfisareVectorRec</h3><span class="tag">pbinfo #835</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/835/afisarevectorrec">Deschide pe pbinfo</a></div><p>Funcția afisvec(v, n) afișează recursiv elementele vectorului, în ordine.</p><p><b>Ideea:</b> Șablonul de bază pentru vectori: mai întâi afișăm recursiv primele n-1 elemente, apoi elementul v[n-1]. Vectorul gol (n = 0) nu afișează nimic.</p><pre><code>void afisvec(int v[], int n)
+{
+    if (n == 0)
+        return;
+    afisvec(v, n - 1);          // întâi primele n-1
+    cout &lt;&lt; v[n - 1] &lt;&lt; &#x27; &#x27;;    // apoi ultimul
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S9</span><h3>AfisareVectorRec1</h3><span class="tag">pbinfo #836</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/836/afisarevectorrec1">Deschide pe pbinfo</a></div><p>Funcția afisvec(v, n) afișează recursiv elementele vectorului, în ordine inversă.</p><p><b>Ideea:</b> Aceeași funcție ca mai sus, dar inversăm cele două instrucțiuni: întâi afișăm ultimul element, apoi restul. Așa vede elevul cât contează ORDINEA.</p><pre><code>void afisvec(int v[], int n)
+{
+    if (n == 0)
+        return;
+    cout &lt;&lt; v[n - 1] &lt;&lt; &#x27; &#x27;;    // întâi ultimul
+    afisvec(v, n - 1);          // apoi restul
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S10</span><h3>FSumVecRec</h3><span class="tag">pbinfo #1843</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/1843/fsumvecrec">Deschide pe pbinfo</a></div><p>Funcția suma(v, n, i, j) returnează suma elementelor din afara pozițiilor i..j (indici 1..n).</p><p><b>Ideea:</b> Aici indicii sunt 1..n. Adunăm v[n] doar dacă n e în afara intervalului [i, j], apoi mergem la n-1.</p><pre><code>int suma(int v[], int n, int i, int j)
+{
+    if (n == 0)
+        return 0;
+    if (n &lt; i || n &gt; j)
+        return v[n] + suma(v, n - 1, i, j);
+    return suma(v, n - 1, i, j);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S11</span><h3>OrdonareSecvF_REC</h3><span class="tag">pbinfo #1846</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/1846/ordonaresecvf-rec">Deschide pe pbinfo</a></div><p>Subprogramul ordonare(a, n, st, dr) sortează crescător doar elementele de pe pozițiile st..dr.</p><p><b>Ideea:</b> Aceeași idee, dar doar pe bucata st..dr: maximul din bucată merge pe poziția dr, apoi sortăm st..dr-1.</p><pre><code>void ordonare(int a[], int n, int st, int dr)
+{
+    if (st &gt;= dr)
+        return;
+    int p = st;
+    for (int i = st + 1; i &lt;= dr; i++)
+        if (a[i] &gt; a[p])
+            p = i;
+    int aux = a[p]; a[p] = a[dr]; a[dr] = aux;
+    ordonare(a, n, st, dr - 1);
+}</code></pre></article><article class="card"><div class="hd"><span class="nr">S12</span><h3>NrXDivImp</h3><span class="tag">pbinfo #4260</span><span class="tag">doar funcția</span></div><div class="links"><a class="lk" href="https://www.pbinfo.ro/probleme/4260/nrxdivimp">Deschide pe pbinfo</a></div><p>Funcția NrXDivImp(a, st, dr, x) numără aparițiile lui x în a[st..dr], prin Divide et Impera.</p><p><b>Ideea:</b> Se trimite doar funcția. Numărul de apariții = apariții în stânga + apariții în dreapta; o bucată de un element dă 1 dacă elementul e x.</p><pre><code>int NrXDivImp(int a[], int st, int dr, int x)
+{
+    if (st == dr)
+        return a[st] == x;
+    int m = (st + dr) / 2;
+    return NrXDivImp(a, st, m, x) + NrXDivImp(a, m + 1, dr, x);
+}</code></pre></article></section><section class="band" id="p"><h2>III. Programe complete — 15 minute fiecare</h2><p class="m">Se rezolvă pe collaborare.ro, cu evaluare automată pe 10 teste.</p><article class="card"><div class="hd"><span class="nr">P1</span><h3>Cifrele pare</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-cifre-pare">Rezolvă pe collaborare.ro</a></div><p>Se dă n. Numără recursiv câte cifre pare are n.</p><p class="m">Intrare: Pe prima linie: n. Ieșire: Numărul de cifre pare. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Numărăm 1 dacă ultima cifră e pară și continuăm cu n / 10. Atenție: numărul 0 are o cifră pară (0).</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int pare(long long n)
+{
+    if (n &lt; 10)
+        return n % 2 == 0;
+    return (n % 10 % 2 == 0) + pare(n / 10);
+}
+
+int main()
+{
+    long long n;
+    cin &gt;&gt; n;
+    cout &lt;&lt; pare(n);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P2</span><h3>Aparițiile unei cifre</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-aparitii-cifra">Rezolvă pe collaborare.ro</a></div><p>Se dau un număr natural n și o cifră c. Numără recursiv de câte ori apare c în scrierea lui n.</p><p class="m">Intrare: Pe prima linie: n și c. Ieșire: Numărul de apariții. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Ca la cifrele pare, dar comparăm ultima cifră cu c. Pentru n = 0 există o singură cifră, 0.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int aparitii(long long n, int c)
+{
+    if (n &lt; 10)
+        return n == c;
+    return (n % 10 == c) + aparitii(n / 10, c);
+}
+
+int main()
+{
+    long long n;
+    int c;
+    cin &gt;&gt; n &gt;&gt; c;
+    cout &lt;&lt; aparitii(n, c);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P3</span><h3>Oglinditul unui număr</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-oglinditul">Rezolvă pe collaborare.ro</a></div><p>Se dă n. Afișează oglinditul lui (cifrele în ordine inversă, fără zerouri la început), construit recursiv.</p><p class="m">Intrare: Pe prima linie: n. Ieșire: Oglinditul lui n. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Construim oglinditul cu un al doilea parametru: luăm ultima cifră a lui n și o lipim la coada rezultatului (rez · 10 + cifră).</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+long long og(long long n, long long rez)
+{
+    if (n == 0)
+        return rez;
+    return og(n / 10, rez * 10 + n % 10);
+}
+
+int main()
+{
+    long long n;
+    cin &gt;&gt; n;
+    cout &lt;&lt; og(n, 0);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P4</span><h3>Transformare în baza 2</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-baza-2">Rezolvă pe collaborare.ro</a></div><p>Se dă n. Afișează reprezentarea lui în baza 2, construită recursiv.</p><p class="m">Intrare: Pe prima linie: n. Ieșire: Scrierea binară a lui n. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Scriem întâi biții lui n / 2 (apelul recursiv), apoi ultimul bit n % 2. Așa ies în ordinea corectă, fără să-i mai întoarcem.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+void baza2(long long n)
+{
+    if (n &lt; 2)
+    {
+        cout &lt;&lt; n;
+        return;
+    }
+    baza2(n / 2);
+    cout &lt;&lt; n % 2;
+}
+
+int main()
+{
+    long long n;
+    cin &gt;&gt; n;
+    baza2(n);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P5</span><h3>Afișare inversă</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-sir-invers">Rezolvă pe collaborare.ro</a></div><p>Se dă un cuvânt. Afișează-l de la ultima la prima literă, folosind o funcție recursivă (fără a parcurge invers cu un for).</p><p class="m">Intrare: Pe prima linie: cuvântul. Ieșire: Cuvântul inversat. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Funcția primește poziția i: întâi se apelează pentru i + 1, apoi afișează litera de pe poziția i. Literele ies de la ultima la prima.</p><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+char s[1001];
+
+void invers(int i)
+{
+    if (s[i] == 0)          // am trecut de ultima litera
+        return;
+    invers(i + 1);
+    cout &lt;&lt; s[i];
+}
+
+int main()
+{
+    cin &gt;&gt; s;
+    invers(0);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P6</span><h3>Cuvânt palindrom</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/rec-palindrom">Rezolvă pe collaborare.ro</a></div><p>Se dă un cuvânt format din litere mici. Verifică recursiv dacă este palindrom.</p><p class="m">Intrare: Pe prima linie: cuvântul. Ieșire: DA dacă e palindrom, altfel NU. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Comparăm literele din capete (st și dr). Dacă diferă, nu e palindrom; dacă sunt egale, verificăm interiorul (st + 1, dr − 1).</p><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+char s[1001];
+
+int pal(int st, int dr)
+{
+    if (st &gt;= dr)
+        return 1;
+    if (s[st] != s[dr])
+        return 0;
+    return pal(st + 1, dr - 1);
+}
+
+int main()
+{
+    cin &gt;&gt; s;
+    if (pal(0, strlen(s) - 1))
+        cout &lt;&lt; &quot;DA&quot;;
+    else
+        cout &lt;&lt; &quot;NU&quot;;
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P7</span><h3>Cmmdc recursiv al unui șir</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/ant3-cmmdc-recursiv-sir">Rezolvă pe collaborare.ro</a></div><p>Calculează recursiv, prin metoda divide et impera, cel mai mare divizor comun al n numere: cmmdc-ul unei secvențe este cmmdc-ul cmmdc-urilor celor două jumătăți.</p><p class="m">Intrare: Pe prima linie: n. Pe a doua linie: numerele. Ieșire: Cmmdc-ul tuturor numerelor. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> CMMDC-ul unei bucăți = cmmdc(CMMDC jumătatea stângă, CMMDC jumătatea dreaptă). Sunt până la 100 000 de numere: citire rapidă.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int n, v[100001];
+
+int cmmdc(int a, int b)
+{
+    if (b == 0)
+        return a;
+    return cmmdc(b, a % b);
+}
+
+int di(int st, int dr)
+{
+    if (st == dr)
+        return v[st];
+    int m = (st + dr) / 2;
+    return cmmdc(di(st, m), di(m + 1, dr));
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+    cin &gt;&gt; n;
+    for (int i = 1; i &lt;= n; i++)
+        cin &gt;&gt; v[i];
+    cout &lt;&lt; di(1, n);
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P8</span><h3>Primul și ultimul negativ</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/ant3-pozitia-primului-negativ">Rezolvă pe collaborare.ro</a></div><p>Se dă un vector cu n elemente întregi. Afișează pozițiile (numerotate de la 1) primului și ultimului element negativ, sau -1 dacă nu există niciun element negativ.</p><p class="m">Intrare: Pe prima linie: n. Pe a doua linie: elementele. Ieșire: Cele două poziții sau -1. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Parcurgem vectorul o dată: prima poziție negativă o reținem doar dacă nu am găsit încă una, iar ultima o actualizăm de fiecare dată.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int n, v[100001];
+
+void citire()
+{
+    cin &gt;&gt; n;
+    for (int i = 1; i &lt;= n; i++)
+        cin &gt;&gt; v[i];
+}
+
+int main()
+{
+    citire();
+    int prim = -1, ultim = -1;
+    for (int i = 1; i &lt;= n; i++)
+        if (v[i] &lt; 0)
+        {
+            if (prim == -1)
+                prim = i;
+            ultim = i;
+        }
+    if (prim == -1)
+        cout &lt;&lt; -1;
+    else
+        cout &lt;&lt; prim &lt;&lt; &#x27; &#x27; &lt;&lt; ultim;
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P9</span><h3>Suma fiecărei linii</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/ant3-suma-pe-fiecare-linie">Rezolvă pe collaborare.ro</a></div><p>Se dă o matrice cu n linii și m coloane. Afișează suma elementelor de pe fiecare linie.</p><p class="m">Intrare: Pe prima linie: n și m. Pe următoarele n linii: câte m numere. Ieșire: Cele n sume, separate prin spațiu. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Pentru fiecare linie i pornim o sumă de la 0, adunăm elementele a[i][j] și o afișăm.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int n, m, a[101][101];
+
+void citire()
+{
+    cin &gt;&gt; n &gt;&gt; m;
+    for (int i = 1; i &lt;= n; i++)
+        for (int j = 1; j &lt;= m; j++)
+            cin &gt;&gt; a[i][j];
+}
+
+int main()
+{
+    citire();
+    for (int i = 1; i &lt;= n; i++)
+    {
+        long long s = 0;
+        for (int j = 1; j &lt;= m; j++)
+            s += a[i][j];
+        cout &lt;&lt; s &lt;&lt; &#x27; &#x27;;
+    }
+    return 0;
+}
+</code></pre></article><article class="card"><div class="hd"><span class="nr">P10</span><h3>Coloana cu suma minimă</h3></div><div class="links"><a class="lk c" href="https://collaborare.ro/probleme/ant3-coloana-cu-suma-minima">Rezolvă pe collaborare.ro</a></div><p>Afișează indicele (de la 1) coloanei cu suma minimă a elementelor; la egalitate, cea mai din stânga.</p><p class="m">Intrare: Pe prima linie: n și m. Pe următoarele n linii: matricea. Ieșire: Indicele coloanei. Nu afișa mesaje suplimentare.</p><p><b>Ideea:</b> Bucla de afară merge pe coloane, cea dinăuntru pe linii. Comparăm cu &lt; strict, ca la egalitate să rămână coloana din stânga.</p><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+int n, m, a[101][101];
+
+void citire()
+{
+    cin &gt;&gt; n &gt;&gt; m;
+    for (int i = 1; i &lt;= n; i++)
+        for (int j = 1; j &lt;= m; j++)
+            cin &gt;&gt; a[i][j];
+}
+
+int main()
+{
+    citire();
+    long long best = 0;
+    int poz = 0;
+    for (int j = 1; j &lt;= m; j++)
+    {
+        long long s = 0;
+        for (int i = 1; i &lt;= n; i++)
+            s += a[i][j];
+        if (poz == 0 || s &lt; best)
+        {
+            best = s;
+            poz = j;
+        }
+    }
+    cout &lt;&lt; poz;
+    return 0;
+}
+</code></pre></article></section></body></html>
